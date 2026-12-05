@@ -80,3 +80,8 @@ dist/
 # Temporary & Antigravity/Agent Files
 scratch/
 .gemini/
+
+# Local SSH helper files (never commit keys)
+Start-Service ssh-agent
+Start-Service ssh-agent.pub
+*.pub
