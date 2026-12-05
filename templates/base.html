@@ -1,118 +1,826 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="km" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Student Management System{% endblock %}</title>
-    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
-    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <style>
-        body {
-            background-color: #f8f9fa;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Student Management System{% endblock %}</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+  <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+
+  <!-- Google Fonts: Kantumruy Pro (Khmer) & Inter (English/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN (Preflight disabled to protect Bootstrap 5 layout) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      corePlugins: {
+        preflight: false,
+      },
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Kantumruy Pro"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            pageDark: '#0b0e17',
+            navDark: '#131722',
+            navBorderDark: '#23293a',
+            pillActiveDark: '#232b3e',
+            btnDark: '#161b28',
+            btnBorderDark: '#2e374d',
+            brandRed: '#d9383a',
+          }
         }
-        .navbar {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
-        }
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.3rem;
-        }
-        .card {
-            border: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,.1);
-            margin-bottom: 20px;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-        }
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-        }
-        .table-hover tbody tr:hover {
-            background-color: #f5f5f5;
-        }
-    </style>
-    {% block extra_css %}{% endblock %}
+      }
+    }
+  </script>
+
+  <!-- Bootstrap 5 & Custom Stylesheet -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
+
+  <style>
+    /* ===== THEME COLORS: edit these two blocks to restyle the whole site ===== */
+    :root {
+      --theme-anim-speed: 2s;   /* pop duration */
+
+      /* dark palette (default) */
+      --bg-dark: #10162b;
+      --bg-light: #ffffff;
+      --bg: var(--bg-dark);
+      --fg: white;
+      --surface: #131722;
+      --surface-2: #23293a;
+      --nav-active: #232b3e;
+      --btn: #161b28;
+      --btn-hover: #1e2536;
+      --btn-border: #2e374d;
+      --field: #0f1420;
+      --label: #cbd5e1;
+      --table-head: #1a2030;
+      --pill: #131722;
+      --pill-border: #23293a;
+      --muted: #94a3b8;
+      --link: #8b9cf7;
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      --table-hover: rgba(35, 43, 62, 0.55);
+      --footer-bg: #141821;
+      --dots: 192, 128, 144;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: "Kantumruy Pro", "Inter", sans-serif;
+      transition: background-color var(--theme-anim-speed, 0.6s) ease;
+    }
+
+    body.light-mode {
+      /* light palette */
+      --bg: var(--bg-light);
+      --fg: #0f172a;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --nav-active: #f1f5f9;
+      --btn: #f8fafc;
+      --btn-hover: #f1f5f9;
+      --btn-border: #cbd5e1;
+      --field: #ffffff;
+      --label: #334155;
+      --table-head: #f8fafc;
+      --pill: #f1f5f9;
+      --pill-border: #e2e8f0;
+      --muted: #64748b;
+      --link: #4f46e5;
+      --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --table-hover: rgba(0, 0, 0, 0.05);
+      --footer-bg: #f8f9fa;
+      --dots: 158, 98, 112;
+
+      background-color: var(--bg);
+      color: var(--fg);
+    }
+
+    /* ===== THEME SWITCH: filled circle pops from button, behind content ===== */
+
+    #theme-wipe {
+      position: fixed;
+      z-index: 1;                  /* above backgrounds */
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;     /* centre on the button */
+      border-radius: 50%;
+      background: var(--bg);       /* set by JS to the incoming theme colour */
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    #theme-wipe.run {
+      animation: theme-wipe var(--theme-anim-speed) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;  /* spring/pop */
+    }
+
+    @keyframes theme-wipe {
+      0%   { transform: scale(0);   opacity: 1; }
+      70%  { transform: scale(158); opacity: 1; }  /* pop out past target */
+      100% { transform: scale(150); opacity: 1; }  /* settle */
+    }
+
+    /* keep all real content above the popping circle */
+    #navbar, .card, footer, .container.mt-4 {
+      position: relative;
+      z-index: 2;                  /* content stays on top */
+    }
+    .dots-hero { isolation: auto !important; }
+    /* dots must stay above the circle too */
+    .dots-canvas { z-index: 2 !important; }
+    /* page dots sit above the theme circle so they never vanish mid-toggle */
+    .dots-page-bg { z-index: 1 !important; }
+    .dots-canvas { transition: opacity var(--theme-anim-speed) ease; }
+    .dots-canvas { --dot-rgb: var(--dots); }
+    body.light-mode .dots-canvas { --dot-rgb: var(--dots); }
+    .dots-hero > :not(.dots-canvas) {
+      position: relative;
+      z-index: 3 !important;   /* hero text above dots and circle */
+    }
+
+    body, .dots-hero, footer, #navbar {
+      transition: background-color var(--theme-anim-speed) ease;
+    }
+    /* cards must switch instantly, otherwise dark text lands on a dark card */
+    .card { transition: none; }
+
+    /* navbar + controls read the same palette variables */
+    #navbar {
+      background-color: var(--surface);
+      border-color: var(--surface-2) !important;  /* beat Bootstrap .border !important */
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+    body.light-mode #navbar {
+      background-color: var(--bg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    body .nav-link-item { color: var(--muted); }
+    body .nav-link-item:hover { color: var(--fg); }
+    body .nav-link-item.font-semibold { background-color: var(--nav-active); color: var(--fg); }
+    body .mobile-nav-link:hover { background-color: var(--nav-active); color: var(--fg); }
+    body #theme-toggle, body #lang-toggle, body .theme-btn, body .lang-btn { color: var(--fg); }
+    body #theme-toggle:hover, body #lang-toggle:hover, body .theme-btn:hover, body .lang-btn:hover { background-color: var(--nav-active); }
+    body .menu-btn { color: var(--muted); }
+    body .menu-btn:hover { color: var(--fg); background-color: var(--nav-active); }
+    /* extra classes raise specificity above the dark .border overrides below */
+    body .auth-btn.auth-btn.auth-btn,
+    body .user-badge.user-badge.user-badge {
+      background-color: var(--btn);
+      border-color: var(--btn-border) !important;
+      color: var(--fg);
+    }
+    body .auth-btn:hover { background-color: var(--btn-hover); }
+
+    /* older dark rules in style.css also follow the palette */
+    .dots-hero { background: var(--bg); }
+    body.light-mode .dots-hero { background: var(--bg); }
+    body:not(.light-mode) .form-control,
+    body:not(.light-mode) .form-select,
+    body:not(.light-mode) .input-group-text {
+      background-color: var(--field) !important;
+      color: var(--fg) !important;
+      border-color: var(--btn-border) !important;
+    }
+    body:not(.light-mode) .form-control::placeholder { color: var(--muted) !important; }
+    body:not(.light-mode) .border,
+    body:not(.light-mode) .card-header,
+    body:not(.light-mode) .card-footer { border-color: var(--surface-2) !important; }
+    body:not(.light-mode) code { color: var(--fg) !important; }
+    body:not(.light-mode) .demo-panel { background: var(--surface) !important; }
+
+    /* remaining readability rules from style.css */
+    body:not(.light-mode) .bg-light,
+    body:not(.light-mode) .bg-white,
+    body:not(.light-mode) .jumbotron {
+      background-color: var(--surface) !important;
+      color: var(--fg) !important;
+    }
+    body:not(.light-mode) .text-dark:not(.badge) { color: var(--fg) !important; }
+    body:not(.light-mode) .text-muted,
+    body:not(.light-mode) .text-secondary,
+    body:not(.light-mode) .form-text,
+    body:not(.light-mode) small { color: var(--muted) !important; }
+    body:not(.light-mode) .form-label,
+    body:not(.light-mode) label { color: var(--label) !important; }
+    body:not(.light-mode) .table-light,
+    body:not(.light-mode) .table-light > :not(caption) > * > *,
+    body:not(.light-mode) .table-dark,
+    body:not(.light-mode) .table-dark > :not(caption) > * > * {
+      --bs-table-bg: var(--table-head);
+      --bs-table-color: var(--fg);
+      color: var(--fg) !important;
+      border-color: var(--surface-2) !important;
+    }
+
+    /* compact rounded-pill stat chips */
+    .stat-pill {
+      width: 7.5rem; 
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      border-radius: 9999px;
+      padding: 0.25rem 0.5rem;
+      min-height: 4rem;
+      width: 8rem;
+      background: var(--pill);
+      border: 1px solid var(--pill-border);
+      color: var(--fg);
+      font-size: 0.95rem;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+      justify-content: center;
+      justify-self: end;
+      transition: background-color var(--theme-anim-speed) ease,
+                  border-color var(--theme-anim-speed) ease,
+                  color var(--theme-anim-speed) ease,
+                  transform 0.15s ease;
+    }
+    .stat-pill:hover { transform: translateY(-1px); }
+    .stat-pill .stat-icon { font-size: 1rem; }
+    .stat-pill .stat-label { color: var(--muted); font-size: 0.75rem; }
+    .stat-pill strong { font-size: 0.88rem; }
+
+    body:not(.light-mode) .card {
+      background-color: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--surface-2);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 20px;
+    }
+
+    body.light-mode .card {
+      background-color: var(--surface);
+      color: var(--fg);
+      border: none;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 20px;
+    }
+
+    body:not(.light-mode) .table {
+      color: var(--fg);
+      --bs-table-color: var(--fg);        /* Bootstrap applies this to every td/th */
+      --bs-table-bg: var(--surface);     /* solid instead of transparent */
+      --bs-table-hover-bg: var(--table-hover);
+      --bs-table-hover-color: var(--fg);
+      --bs-table-striped-color: var(--fg);
+      --bs-table-border-color: var(--surface-2);
+    }
+
+    body.light-mode .table-hover tbody tr:hover {
+      
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    /* ===== pagination ===== */
+    .sms-pagination { display: flex; justify-content: center; }
+    .sms-pagination-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sms-pagination .page-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--btn-border);
+      border-radius: 0.55rem;
+      background-color: var(--btn);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease,
+                  color 0.2s ease, transform 0.15s ease;
+    }
+    .sms-pagination .page-btn:hover {
+      background-color: var(--btn-hover);
+      border-color: var(--btn-border);
+      color: var(--fg);
+      transform: translateY(-1px);
+    }
+    .sms-pagination .page-btn.is-disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .sms-pagination .page-arrow { font-size: 0.95em; line-height: 1; }
+    .sms-pagination .page-indicator {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.42rem 0.95rem;
+      border-radius: 0.55rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+    }
+    @media (max-width: 480px) {
+      .sms-pagination .page-btn { padding: 0.36rem 0.6rem; font-size: 0.74rem; gap: 0.25rem; }
+      .sms-pagination .page-indicator { padding: 0.36rem 0.7rem; font-size: 0.74rem; }
+    }
+
+    /* ===== list row action buttons (courses / students / enrollments) ===== */
+    .row-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      gap: 0.35rem;
+    }
+    .row-actions .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.6rem;
+      border: 1px solid transparent;
+      border-radius: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease,
+                  color 0.2s ease, transform 0.15s ease;
+    }
+    .row-actions .btn-action:hover { transform: translateY(-1px); }
+    .row-actions .btn-action i { font-size: 0.78rem; }
+
+    /* dark theme (default) */
+    .row-actions .btn-action-view   { color: #7dd3fc; background: rgba(14, 165, 233, 0.14);  border-color: rgba(14, 165, 233, 0.55); }
+    .row-actions .btn-action-edit   { color: #fbbf24; background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.55); }
+    .row-actions .btn-action-delete { color: #fca5a5; background: rgba(239, 68, 68, 0.14);  border-color: rgba(239, 68, 68, 0.55); }
+    .row-actions .btn-action-view:hover   { background: rgba(14, 165, 233, 0.28);  color: #e0f2fe; }
+    .row-actions .btn-action-edit:hover   { background: rgba(245, 158, 11, 0.28); color: #fef3c7; }
+    .row-actions .btn-action-delete:hover { background: rgba(239, 68, 68, 0.28);  color: #fee2e2; }
+
+    /* light theme */
+    body.light-mode .row-actions .btn-action-view   { color: #0369a1; background: #e0f2fe; border-color: #7dd3fc; }
+    body.light-mode .row-actions .btn-action-edit   { color: #b45309; background: #fef3c7; border-color: #fbbf24; }
+    body.light-mode .row-actions .btn-action-delete { color: #b91c1c; background: #fee2e2; border-color: #f87171; }
+    body.light-mode .row-actions .btn-action-view:hover   { background: #bae6fd; color: #075985; }
+    body.light-mode .row-actions .btn-action-edit:hover   { background: #fde68a; color: #92400e; }
+    body.light-mode .row-actions .btn-action-delete:hover { background: #fecaca; color: #991b1b; }
+
+    body:not(.light-mode) footer {
+      background-color: var(--footer-bg) !important;
+      border-top: 1px solid var(--surface-2);
+    }
+
+    body:not(.light-mode) footer .text-muted {
+      color: var(--muted) !important;
+    }
+
+    /* footer */
+    .footer-bbu {
+      background-color: var(--footer-bg);
+      transition: background-color var(--theme-anim-speed) ease, color var(--theme-anim-speed) ease;
+    }
+    /* equal 50/50 columns */
+    .footer-content { display: flex; align-items: flex-start; }
+    .footer-section { flex: 0 0 50%; max-width: 50%; text-align: left; }
+    .footer-title {
+      color: var(--fg);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 0.9rem;
+    }
+    .footer-link {
+      display: block;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-align: left;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-link:hover { color: var(--fg); }
+    .footer-link-active { color: var(--fg); font-weight: 600; }
+    .footer-docs-list { list-style: none; padding: 0; margin: 0; }
+    .footer-docs-list li { margin-bottom: 8px; }
+    .footer-docs-list a { color: var(--muted); font-size: 0.9rem; text-decoration: none; }
+    .footer-docs-list a:hover { color: var(--fg); text-decoration: underline; }
+    .footer-divider { border-top: 1px solid var(--surface-2); border-color: var(--surface-2); margin: 1.5rem 0 0.85rem; opacity: 1; }
+    @media (max-width: 767px) {
+      .footer-section { flex: 0 0 100%; max-width: 100%; margin-bottom: 25px; }
+    }
+   
+  </style>
+
+  {% block extra_css %}{% endblock %}
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">📚 Student Management System</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
+<body class="min-h-screen antialiased selection:bg-[#d9383a] selection:text-white overflow-x-hidden">
+  <div id="theme-wipe" aria-hidden="true"></div>
+
+  <!-- Floating Rounded Navbar Wrapper -->
+  <div class="relative w-full pt-1 px-4 sm:px-6 lg:px-8 ">
+    <header id="navbar" class="max-w-[1220px] mx-auto bg-[#131722] border border-[#23293a] rounded-2xl px-4 sm:px-6 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.35)] transition-colors duration-300">
+      <div class="flex items-center justify-between gap-4">
+
+        <!-- Left Section: Brand Logo -->
+        <!-- Left Section: Brand Logo -->
+        <a href="{% url 'home' %}" class="flex items-center shrink-0 group focus:outline-none no-underline" aria-label="Home">
+        <div class="w-9 h-9 rounded-[4px] overflow-hidden shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <img src="{% static 'images/logo-bbu.webp' %}" alt="Logo" class="w-full h-full object-cover">
+              <rect width="36" height="36" fill="#d9383a" />
+              <rect x="0" y="5" width="36" height="2.2" fill="#131722" />
+              <rect x="0" y="7.2" width="6.5" height="28.8" fill="#d9383a" />
+              <rect x="6.5" y="7.2" width="2.3" height="28.8" fill="#131722" />
+              <path d="M8.8 7.2H36V11.2H13.2V17.5H28V21.3H13.2V36H8.8V7.2Z" fill="#ffffff" />
+              <path d="M16.5 23.5H25.5C30.2 23.5 33.8 26.8 33.8 31.2C33.8 33.2 33.0 34.8 31.7 36H26.8C28.4 35.1 29.5 33.4 29.5 31.2C29.5 28.6 27.6 27.1 24.8 27.1H20.5V36H16.5V23.5Z" fill="#131722" />
+            </svg>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links + Controls -->
+        <div class="hidden lg:flex items-center gap-7 xl:gap-8">
+          <nav class="flex items-center gap-4 xl:gap-5 text-[14.5px] font-medium" aria-label="Main Navigation">
+            <!-- 1. Home -->
+            <a href="{% url 'home' %}"
+               class="nav-link-item no-underline px-4 py-2 rounded-lg transition-all duration-200 {% if request.resolver_match.url_name == 'home' %}font-semibold bg-[#232b3e] text-white{% else %}text-[#94a3b8] hover:text-white{% endif %}">
+              <span data-km="ទំព័រដើម" data-en="Home">ទំព័រដើម</span>
+            </a>
+
+            <!-- 2. Students / My Profile -->
+            {% if user.is_authenticated and not user.is_staff and user.student %}
+              <a href="{% url 'students:student_detail' user.student.pk %}"
+                 class="nav-link-item no-underline px-3 py-2 rounded-lg transition-all duration-200 {% if 'student' in request.resolver_match.url_name %}font-semibold bg-[#232b3e] text-white{% else %}text-[#94a3b8] hover:text-white{% endif %}">
+                <span data-km="ប្រវត្តិរូបខ្ញុំ" data-en="My Profile">ប្រវត្តិរូបខ្ញុំ</span>
+              </a>
+            {% else %}
+              <a href="{% url 'students:student_list' %}"
+                 class="nav-link-item no-underline px-3 py-2 rounded-lg transition-all duration-200 {% if 'student' in request.resolver_match.url_name %}font-semibold bg-[#232b3e] text-white{% else %}text-[#94a3b8] hover:text-white{% endif %}">
+                <span data-km="និស្សិត" data-en="Students">និស្សិត</span>
+              </a>
+            {% endif %}
+
+            <!-- 3. Courses -->
+            <a href="{% url 'courses:course_list' %}"
+               class="nav-link-item no-underline px-3 py-2 rounded-lg transition-all duration-200 {% if 'course' in request.resolver_match.url_name %}font-semibold bg-[#232b3e] text-white{% else %}text-[#94a3b8] hover:text-white{% endif %}">
+              <span data-km="ថ្នាក់រៀន" data-en="Courses">ថ្នាក់រៀន</span>
+            </a>
+
+            <!-- 4. Enrollments -->
+            <a href="{% url 'enrollments:enrollment_list' %}"
+               class="nav-link-item no-underline px-3 py-2 rounded-lg transition-all duration-200 {% if 'enrollment' in request.resolver_match.url_name %}font-semibold bg-[#232b3e] text-white{% else %}text-[#94a3b8] hover:text-white{% endif %}">
+              <span data-km="ការចុះឈ្មោះ" data-en="Enrollments">ការចុះឈ្មោះ</span>
+            </a>
+
+            <!-- 5. Admin Panel (Staff Only) -->
+            {% if user.is_authenticated and user.is_staff %}
+              <a href="/admin/"
+                 class="nav-link-item inline-flex items-center gap-1 no-underline px-3 py-2 rounded-lg text-[#94a3b8] hover:text-white transition-all duration-200 group">
+                <span data-km="ផ្ទាំងគ្រប់គ្រង" data-en="Admin Panel">ផ្ទាំងគ្រប់គ្រង</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 -mt-1.5 opacity-80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </a>
+            {% endif %}
+          </nav>
+
+          <!-- Utility & Auth Controls -->
+          <div class="flex items-center gap-3 xl:gap-4">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" type="button" onclick="toggleTheme(event)" title="Toggle Theme" aria-label="Toggle color theme"
+                    class="p-2 rounded-lg text-[#e2e8f0] hover:bg-[#232b3e]/70 transition-colors cursor-pointer bg-transparent border-0">
+              <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[19px] h-[19px]">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 5.66-1.41 1.41m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[19px] h-[19px] hidden">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto align-items-center">
-                    <li class="nav-item">
-                        {% if user.is_authenticated and not user.is_staff and user.student %}
-                            <a class="nav-link" href="{% url 'students:student_detail' user.student.pk %}">My Profile</a>
-                        {% else %}
-                            <a class="nav-link" href="{% url 'students:student_list' %}">Students</a>
-                        {% endif %}
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'courses:course_list' %}">Courses</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'enrollments:enrollment_list' %}">Enrollments</a>
-                    </li>
-                    {% if user.is_authenticated %}
-                    {% if user.is_staff %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/admin/">Admin Panel</a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item dropdown ms-lg-2">
-                        <a class="nav-link dropdown-toggle btn btn-sm btn-outline-light text-white px-3" href="#" role="button" data-bs-toggle="dropdown">
-                            👤 {{ user.username }}
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                            <li><span class="dropdown-item-text text-muted small">{{ user.email|default:"No email" }}</span></li>
-                            {% if user.student %}
-                            <li><a class="dropdown-item" href="{% url 'students:student_detail' user.student.pk %}">👤 My Profile</a></li>
-                            <li><a class="dropdown-item" href="{% url 'enrollments:student_transcript' user.student.student_id %}">📄 My Transcript</a></li>
-                            {% endif %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
-                        </ul>
-                    </li>
-                    {% else %}
-                    <li class="nav-item ms-lg-2">
-                        <a class="nav-link btn btn-sm btn-outline-light text-white px-3 me-2" href="{% url 'login' %}">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-sm btn-light text-primary fw-bold px-3" href="{% url 'students:register' %}">Register</a>
-                    </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </nav>
 
-    <div class="container mt-4">
-        {% if messages %}
-        <div class="alert alert-info alert-dismissible fade show" role="alert">
-            {% for message in messages %}
-                <div>{{ message }}</div>
-            {% endfor %}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <!-- Language Switcher -->
+            <button id="lang-toggle" type="button" onclick="toggleLanguage()" aria-label="Switch Language"
+                    class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[14.5px] font-semibold text-[#f8fafc] hover:bg-[#232b3e]/60 transition-colors cursor-pointer bg-transparent border-0">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] text-[#e2e8f0]">
+                <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10m2-4h6" />
+              </svg>
+              <span id="lang-label">អង់គ្លេស</span>
+            </button>
+
+            <!-- Auth Section -->
+            {% if user.is_authenticated %}
+              <a href="{% url 'logout' %}"
+                 class="auth-btn no-underline inline-flex items-center gap-2 bg-[#161b28] hover:bg-[#1e2536] border border-[#2e374d] text-white font-semibold text-[14.5px] px-4 py-2 rounded-xl transition-all duration-200 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[17px] h-[17px] text-red-400">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span data-km="ចេញ" data-en="Logout">ចេញ</span>
+              </a>
+              <span class="user-badge inline-flex items-center gap-2 bg-[#161b28] border border-[#2e374d] text-white font-semibold text-[14px] px-3.5 py-2 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[16px] h-[16px] text-[#94a3b8]">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                {{ user.username }}
+              </span>
+            {% else %}
+              <a id="login-btn" href="{% url 'login' %}"
+                 class="auth-btn no-underline inline-flex items-center gap-2 bg-[#161b28] hover:bg-[#1e2536] border border-[#2e374d] text-white font-semibold text-[14.5px] px-4 py-2 rounded-xl transition-all duration-200 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[17px] h-[17px]">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" x2="3" y1="12" y2="12" />
+                </svg>
+                <span data-km="ចូល" data-en="Login">ចូល</span>
+              </a>
+            {% endif %}
+          </div>
         </div>
+
+        <!-- Mobile Menu & Quick Controls -->
+        <div class="flex lg:hidden items-center gap-2">
+          <button type="button" onclick="toggleTheme(event)" aria-label="Toggle color theme"
+                  class="theme-btn p-2 rounded-lg text-[#e2e8f0] hover:bg-[#232b3e]/70 transition-colors bg-transparent border-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 5.66-1.41 1.41m19.07 4.93-1.41 1.41" />
+            </svg>
+          </button>
+
+          <button type="button" onclick="toggleLanguage()"
+                  class="lang-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-white hover:bg-[#232b3e]/60 bg-transparent border-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10m2-4h6" />
+            </svg>
+            <span id="lang-label-mobile">អង់គ្លេស</span>
+          </button>
+
+          <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" aria-label="Open menu"
+                  class="menu-btn p-2 rounded-lg text-slate-300 hover:text-white hover:bg-[#232b3e] bg-transparent border-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Dropdown Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden mt-3 pt-3 border-t border-[#23293a] flex flex-col gap-1.5">
+        <a href="{% url 'home' %}" class="mobile-nav-link no-underline px-4 py-2.5 rounded-lg text-white hover:bg-[#232b3e]">
+          <span data-km="ទំព័រដើម" data-en="Home">ទំព័រដើម</span>
+        </a>
+        {% if user.is_authenticated and not user.is_staff and user.student %}
+          <a href="{% url 'students:student_detail' user.student.pk %}" class="mobile-nav-link no-underline px-4 py-2.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#232b3e]">
+            <span data-km="ប្រវត្តិរូបខ្ញុំ" data-en="My Profile">ប្រវត្តិរូបខ្ញុំ</span>
+          </a>
+        {% else %}
+          <a href="{% url 'students:student_list' %}" class="mobile-nav-link no-underline px-4 py-2.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#232b3e]">
+            <span data-km="និស្សិត" data-en="Students">និស្សិត</span>
+          </a>
         {% endif %}
+        <a href="{% url 'courses:course_list' %}" class="mobile-nav-link no-underline px-4 py-2.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#232b3e]">
+          <span data-km="ថ្នាក់រៀន" data-en="Courses">ថ្នាក់រៀន</span>
+        </a>
+        <a href="{% url 'enrollments:enrollment_list' %}" class="mobile-nav-link no-underline px-4 py-2.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#232b3e]">
+          <span data-km="ការចុះឈ្មោះ" data-en="Enrollments">ការចុះឈ្មោះ</span>
+        </a>
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="/admin/" class="mobile-nav-link no-underline px-4 py-2.5 rounded-lg text-[#94a3b8] hover:text-white hover:bg-[#232b3e]">
+            <span data-km="ផ្ទាំងគ្រប់គ្រង" data-en="Admin Panel">ផ្ទាំងគ្រប់គ្រង</span>
+          </a>
+        {% endif %}
+        <div class="pt-2 flex flex-col gap-2">
+          {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="auth-btn no-underline w-full text-center bg-[#161b28] border border-[#2e374d] text-danger font-semibold text-sm px-4 py-2.5 rounded-xl">
+              Logout ({{ user.username }})
+            </a>
+          {% else %}
+            <a href="{% url 'login' %}" class="auth-btn no-underline w-full inline-flex items-center justify-center gap-2 bg-[#161b28] border border-[#2e374d] text-white font-semibold text-sm px-4 py-2.5 rounded-xl">
+              <span data-km="ចូល" data-en="Login">ចូល</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+  </div>
 
-        {% block content %}{% endblock %}
+  <!-- Animated dot background on all non-home pages -->
+  {% if request.resolver_match.url_name != 'home' %}
+  <canvas class="dots-canvas dots-page-bg" data-dots aria-hidden="true"></canvas>
+  {% endif %}
+
+  <!-- Page Container -->
+  <div class="container mt-4">
+    {% if messages %}
+      <div class="alert alert-info alert-dismissible fade show" role="alert">
+        {% for message in messages %}
+          <div>{{ message }}</div>
+        {% endfor %}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer-bbu py-4 mt-5">
+    <div class="container">
+
+      <div class="row footer-content">
+
+        <!-- Site Navigation -->
+        <div class="col-md-6 footer-section">
+
+          <nav class="d-flex flex-column align-items-center gap-2" aria-label="Footer Navigation">
+            <a href="{% url 'home' %}" class="footer-link{% if request.resolver_match.url_name == 'home' %} footer-link-active{% endif %}">
+              <span data-km="ទំព័រដើម" data-en="Home">ទំព័រដើម</span>
+            </a>
+
+            {% if user.is_authenticated and not user.is_staff and user.student %}
+              <a href="{% url 'students:student_detail' user.student.pk %}" class="footer-link{% if 'student' in request.resolver_match.url_name %} footer-link-active{% endif %}">
+                <span data-km="ប្រវត្តិរូបខ្ញុំ" data-en="My Profile">ប្រវត្តិរូបខ្ញុំ</span>
+              </a>
+            {% else %}
+              <a href="{% url 'students:student_list' %}" class="footer-link{% if 'student' in request.resolver_match.url_name %} footer-link-active{% endif %}">
+                <span data-km="និស្សិត" data-en="Students">និស្សិត</span>
+              </a>
+            {% endif %}
+
+            <a href="{% url 'courses:course_list' %}" class="footer-link{% if 'course' in request.resolver_match.url_name %} footer-link-active{% endif %}">
+              <span data-km="ថ្នាក់រៀន" data-en="Courses">ថ្នាក់រៀន</span>
+            </a>
+
+            <a href="{% url 'enrollments:enrollment_list' %}" class="footer-link{% if 'enrollment' in request.resolver_match.url_name %} footer-link-active{% endif %}">
+              <span data-km="ការចុះឈ្មោះ" data-en="Enrollments">ការចុះឈ្មោះ</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Useful Documents -->
+        <div class="col-md-6 footer-section">
+          <h6 class="footer-title">
+            <span data-km="🔗 ឯកសារមានប្រយោជន៍" data-en="🔗 Useful Documents">
+              🔗 ឯកសារមានប្រយោជន៍
+            </span>
+          </h6>
+
+          <ul class="footer-docs-list">
+            <li><a href="https://docs.djangoproject.com/" target="_blank" rel="noopener" style="text-decoration: none ;">Django Documentation</a></li>
+            <li><a href="https://www.django-rest-framework.org/" target="_blank" rel="noopener" style="text-decoration: none ;">Django REST Framework</a></li>
+            <li><a href="https://getbootstrap.com/" target="_blank" rel="noopener" style="text-decoration: none ;">Bootstrap Documentation</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <hr class="footer-divider">
+
+      <p class="text-muted text-center mb-0">© 2026 Build Bright University - Student Management System</p>
     </div>
+  </footer>
 
-    <footer class="bg-light text-center py-4 mt-5">
-        <p class="text-muted">© 2026 Build Bright University - Student Management System</p>
-    </footer>
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/main.js' %}?v=3"></script>
+  <script src="{% static 'js/dots.js' %}?v=32"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/main.js' %}"></script>
-    {% block extra_js %}{% endblock %}
+  <script>
+    let isDark = true;
+    let currentLang = localStorage.getItem('sms_lang') || 'km';
+
+    function applyThemeState() {
+      const navbar = document.getElementById('navbar');
+      const sunIcon = document.getElementById('sun-icon');
+      const moonIcon = document.getElementById('moon-icon');
+      const themeBtn = document.getElementById('theme-toggle');
+      const langBtn = document.getElementById('lang-toggle');
+      const loginBtn = document.getElementById('login-btn');
+
+      if (isDark) {
+        document.body.classList.remove('light-mode');
+        navbar?.classList.remove('bg-white', 'border-slate-200', 'shadow-md');
+        navbar?.classList.add('bg-[#131722]', 'border-[#23293a]', 'shadow-[0_8px_30px_rgb(0,0,0,0.35)]');
+        themeBtn?.classList.remove('text-slate-700', 'hover:bg-slate-100');
+        themeBtn?.classList.add('text-[#e2e8f0]', 'hover:bg-[#232b3e]/70');
+        langBtn?.classList.remove('text-slate-800', 'hover:bg-slate-100');
+        langBtn?.classList.add('text-[#f8fafc]', 'hover:bg-[#232b3e]/60');
+        loginBtn?.classList.remove('bg-slate-50', 'hover:bg-slate-100', 'border-slate-300', 'text-slate-900');
+        loginBtn?.classList.add('bg-[#161b28]', 'hover:bg-[#1e2536]', 'border-[#2e374d]', 'text-white');
+        sunIcon?.classList.remove('hidden');
+        moonIcon?.classList.add('hidden');
+      } else {
+        document.body.classList.add('light-mode');
+        navbar?.classList.remove('bg-[#131722]', 'border-[#23293a]', 'shadow-[0_8px_30px_rgb(0,0,0,0.35)]');
+        navbar?.classList.add('bg-white', 'border-slate-200', 'shadow-md');
+        themeBtn?.classList.remove('text-[#e2e8f0]', 'hover:bg-[#232b3e]/70');
+        themeBtn?.classList.add('text-slate-700', 'hover:bg-slate-100');
+        langBtn?.classList.remove('text-[#f8fafc]', 'hover:bg-[#232b3e]/60');
+        langBtn?.classList.add('text-slate-800', 'hover:bg-slate-100');
+        loginBtn?.classList.remove('bg-[#161b28]', 'hover:bg-[#1e2536]', 'border-[#2e374d]', 'text-white');
+        loginBtn?.classList.add('bg-slate-50', 'hover:bg-slate-100', 'border-slate-300', 'text-slate-900');
+        sunIcon?.classList.add('hidden');
+        moonIcon?.classList.remove('hidden');
+      }
+    }
+
+    function toggleTheme(e) {
+      var nextDark = !isDark;
+
+      // circle pop-out effect from the button
+      var pop = document.getElementById('theme-wipe');
+      if (pop) {
+        var x = window.innerWidth / 2;
+        var y = window.innerHeight / 2;
+        if (e && e.currentTarget) {
+          var r = e.currentTarget.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            x = r.left + r.width / 2;
+            y = r.top + r.height / 2;
+          } else if (e.clientX || e.clientY) {
+            x = e.clientX;
+            y = e.clientY;
+          }
+        }
+        pop.style.left = x + 'px';
+        pop.style.top = y + 'px';
+        var colorVars = getComputedStyle(document.documentElement);
+        pop.style.background = nextDark
+          ? colorVars.getPropertyValue('--bg-dark').trim()
+          : colorVars.getPropertyValue('--bg-light').trim();
+        if (pop.getAnimations) {
+          pop.getAnimations().forEach(function (a) { a.cancel(); });
+        }
+        pop.style.animation = 'none';
+        pop.classList.remove('run');
+        void pop.offsetWidth;        // flush styles so the pop replays every click
+        pop.style.animation = '';
+        pop.onanimationend = function () { pop.classList.remove('run'); };
+        pop.classList.add('run');
+      }
+
+      isDark = nextDark;
+      localStorage.setItem('sms_theme_dark', isDark ? '1' : '0');
+      applyThemeState();
+    }
+
+    function applyLanguageState() {
+      document.querySelectorAll('[data-km]').forEach((el) => {
+        el.textContent = el.getAttribute(`data-${currentLang}`);
+      });
+      const nextSwitchLabel = currentLang === 'km' ? 'អង់គ្លេស' : 'ខ្មែរ';
+      const langLabel = document.getElementById('lang-label');
+      const langLabelMobile = document.getElementById('lang-label-mobile');
+      if (langLabel) langLabel.textContent = nextSwitchLabel;
+      if (langLabelMobile) langLabelMobile.textContent = nextSwitchLabel;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'km' ? 'en' : 'km';
+      localStorage.setItem('sms_lang', currentLang);
+      applyLanguageState();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu')?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('sms_theme_dark');
+      if (savedTheme === '0') isDark = false;
+      applyThemeState();
+      applyLanguageState();
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

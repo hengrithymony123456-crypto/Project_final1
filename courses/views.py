@@ -5,6 +5,7 @@
 # get_object_or_404 is used to get an object or return a 404 error
 # redirect is used to redirect to another URL
 from django.shortcuts import render, get_object_or_404, redirect
+from django.core.paginator import Paginator
 # import ListView, DetailView, CreateView, UpdateView, DeleteView from django.views.generic module for view functions
 # ListView is used to display a list of objects
 # DetailView is used to display detail of a single object
@@ -69,8 +70,12 @@ def course_list(request):
                 Q(title__icontains=search)
             )
     # Context for the template
+    paginator = Paginator(courses, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
     context = {
-        'courses': courses,
+        'courses': page_obj.object_list,
+        'page_obj': page_obj,
+        'is_paginated': page_obj.has_other_pages(),
         'form': form,
     }
     # Render the template

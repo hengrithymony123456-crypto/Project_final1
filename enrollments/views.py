@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.core.paginator import Paginator
 from django.http import Http404
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -40,8 +41,11 @@ def enrollment_list(request):
                 course__code__icontains=form.cleaned_data['course']
             )
     
+    paginator = Paginator(enrollments, 20)
+    page_obj = paginator.get_page(request.GET.get('page'))
     context = {
-        'enrollments': enrollments,
+        'enrollments': page_obj.object_list,
+        'page_obj': page_obj,
         'form': form,
     }
     return render(request, 'enrollments/enrollment_list.html', context)

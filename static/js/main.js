@@ -19,3 +19,4 @@ document.addEventListener('DOMContentLoaded', function () {
     // Console confirmation of static JS loaded
     console.log('✅ BBU Student Management System - Static assets loaded successfully.');
 });
+

@@ -14,6 +14,10 @@ from django.templatetags.static import static as static_url
 from django.http import JsonResponse
 from . import views
 
+admin.site.site_header = "BBU Admin"
+admin.site.site_title = "BBU Admin"
+admin.site.index_title = "ផ្ទាំងគ្រប់គ្រង"
+
 urlpatterns = [
     # Favicon and Chrome DevTools endpoints (prevents 404 log noise)
     path('favicon.ico', RedirectView.as_view(url=static_url('images/favicon.ico'), permanent=True)),

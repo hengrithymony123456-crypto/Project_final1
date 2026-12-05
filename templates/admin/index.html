@@ -1,0 +1,88 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_stats %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/dashboard.css" %}">{% endblock %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+{% load log %}
+{% admin_stats as stats %}
+{% get_admin_log 10 as admin_log for_user user %}
+
+<div class="admin-top">
+  <div class="admin-hero">
+    <div>
+      <h2 class="admin-hero-title">សូមស្វាគមន៍, {{ user.get_short_name|default:user.get_username }} 👋</h2>
+      <p class="admin-hero-sub">ផ្ទាំងគ្រប់គ្រងប្រព័ន្ធ · Build Bright University</p>
+    </div>
+    <a class="admin-hero-link" href="/">ទំព័រដើម →</a>
+  </div>
+
+  <section class="admin-recent" aria-labelledby="recent-actions-title">
+    <div class="admin-recent-head">
+      <h2 id="recent-actions-title">{% translate 'Recent actions' %}</h2>
+      <span class="admin-recent-sub">{% translate 'My actions' %}</span>
+    </div>
+    {% if not admin_log %}
+      <p class="admin-recent-empty">{% translate 'None available' %}</p>
+    {% else %}
+      <ul class="admin-recent-list">
+        {% for entry in admin_log %}
+        <li class="admin-recent-item{% if entry.is_addition %} addlink{% endif %}{% if entry.is_change %} changelink{% endif %}{% if entry.is_deletion %} deletelink{% endif %}">
+          <span class="admin-recent-dot" aria-hidden="true"></span>
+          <div class="admin-recent-body">
+            {% if entry.is_deletion or not entry.get_admin_url %}
+              <span class="admin-recent-name">{{ entry.object_repr }}</span>
+            {% else %}
+              <a class="admin-recent-name" href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+            {% endif %}
+            <span class="admin-recent-meta">
+              {% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}{% translate 'Unknown content' %}{% endif %}
+              · {{ entry.action_time|date:"M j, H:i" }}
+            </span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+</div>
+
+<div class="admin-stats">
+  <a class="admin-stat" href="{% url 'admin:students_student_changelist' %}">
+    <span class="admin-stat-icon">👥</span>
+    <span class="admin-stat-label">សិស្សសរុប</span>
+    <strong>{{ stats.students }}</strong>
+    <span class="admin-stat-meta">{{ stats.active_students }} សកម្ម</span>
+  </a>
+  <a class="admin-stat" href="{% url 'admin:courses_course_changelist' %}">
+    <span class="admin-stat-icon">📖</span>
+    <span class="admin-stat-label">វគ្គសរុប</span>
+    <strong>{{ stats.courses }}</strong>
+    <span class="admin-stat-meta">មានក្នុងប្រព័ន្ធ</span>
+  </a>
+  <a class="admin-stat" href="{% url 'admin:enrollments_enrollment_changelist' %}">
+    <span class="admin-stat-icon">✍️</span>
+    <span class="admin-stat-label">ការចុះឈ្មោះ</span>
+    <strong>{{ stats.enrollments }}</strong>
+    <span class="admin-stat-meta">គ្រប់ស្ថានភាព</span>
+  </a>
+  <a class="admin-stat" href="{% url 'admin:students_student_changelist' %}?is_active__exact=1">
+    <span class="admin-stat-icon">✅</span>
+    <span class="admin-stat-label">សិស្សសកម្ម</span>
+    <strong>{{ stats.active_students }}</strong>
+    <span class="admin-stat-meta">ក្នុងចំណោម {{ stats.students }}</span>
+  </a>
+</div>
+
+<div id="content-main">
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}

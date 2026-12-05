@@ -38,7 +38,7 @@ body {
     align-items: center;
     justify-content: center;
     background-color: #e2e8f0;
-    color: #64748b;
+    color: #131722;
     font-size: 1.1rem;
     font-weight: 600;
 }
@@ -47,7 +47,7 @@ body {
 .card-bbu {
     border: none;
     border-radius: 10px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 6px -1px #131722;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -55,3 +55,132 @@ body {
     transform: translateY(-2px);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
 }
+
+/* ================= DARK MODE READABILITY FIX ================= */
+
+/* 1. Light backgrounds -> dark */
+body:not(.light-mode) .bg-light,
+body:not(.light-mode) .bg-white,
+body:not(.light-mode) .jumbotron {
+  background-color: #131722 !important;
+  color: #e2e8f0 !important;
+}
+
+/* 2. text-dark -> light (badges keep dark text) */
+body:not(.light-mode) .text-dark:not(.badge) {
+  color: #e2e8f0 !important;
+}
+
+/* 3. Muted / small text brighter */
+body:not(.light-mode) .text-muted,
+body:not(.light-mode) .text-secondary,
+body:not(.light-mode) .form-text,
+body:not(.light-mode) small {
+  color: #94a3b8 !important;
+}
+
+/* 4. Labels */
+body:not(.light-mode) .form-label,
+body:not(.light-mode) label {
+  color: #cbd5e1 !important;
+}
+
+/* 5. Table headers (table-light) */
+body:not(.light-mode) .table-light,
+body:not(.light-mode) .table-light > :not(caption) > * > * {
+  --bs-table-bg: #1a2030;
+  --bs-table-color: #e2e8f0;
+  color: #e2e8f0 !important;
+  border-color: #23293a !important;
+}
+
+/* 6. Inputs */
+body:not(.light-mode) .form-control,
+body:not(.light-mode) .form-select,
+body:not(.light-mode) .input-group-text {
+  background-color: #0f1420 !important;
+  color: #e2e8f0 !important;
+  border-color: #2e374d !important;
+}
+body:not(.light-mode) .form-control::placeholder {
+  color: #64748b !important;
+}
+
+/* 7. Borders */
+body:not(.light-mode) .border,
+body:not(.light-mode) .card-header,
+body:not(.light-mode) .card-footer {
+  border-color: #23293a !important;
+}
+
+/* 8. Code / demo text */
+body:not(.light-mode) code {
+  color: #ffffff !important;
+}
+.demo-panel {
+  background: linear-gradient(135deg, #f8f9ff 0%, #edf2f7 100%);
+}
+body:not(.light-mode) .demo-panel {
+  background: #131722 !important;
+}
+/* ================= ANIMATED DOT HERO ================= */
+.dots-hero {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  isolation: isolate;
+  background: #10162b;
+}
+
+body.light-mode .dots-hero {
+  background: #ffffff;
+}
+
+.dots-canvas {
+  --dot-rgb: 192, 128, 144;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
+}
+
+body.light-mode .dots-canvas {
+  --dot-rgb: 158, 98, 112;
+  opacity: 0.85;
+}
+
+/* same animated dot field, fixed behind non-home pages */
+.dots-page-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* keep the hero content above the canvas */
+.dots-hero > :not(.dots-canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+/* pull the hero up so it sits flush with the navbar */
+.hero-fit-nav {
+  margin-top: -24px;
+  min-height: 600px;   /* add this - adjusts total height */
+  display: flex;
+  align-items: center; /* vertically centre the text */
+  
+}
+
+body {
+  background-color: #131722;
+}
+

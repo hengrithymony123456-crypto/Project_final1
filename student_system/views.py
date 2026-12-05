@@ -73,5 +73,13 @@ def home(request):
         'active_courses': Course.objects.filter(status='ACTIVE').count(),
         'test_accounts': test_accounts,
     }
+    # tallest bar in the home page chart (avoid /0 when the DB is empty)
+    context['max_stat'] = max(
+        context['total_students'],
+        context['total_courses'],
+        context['total_enrollments'],
+        1,
+    )
+
     return render(request, 'home.html', context)
 

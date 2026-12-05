@@ -1,0 +1,58 @@
+{% load pagination_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="sms-pagination mt-4" aria-label="Pagination">
+  <ul class="sms-pagination-list">
+    {% if page_obj.has_previous %}
+    <li>
+      <a class="page-btn" href="{% page_url 1 %}" title="First page">
+        <span class="page-arrow">&laquo;</span><span>First</span>
+      </a>
+    </li>
+    <li>
+      <a class="page-btn" href="{% page_url page_obj.previous_page_number %}" title="Previous page">
+        <span class="page-arrow">&lsaquo;</span><span>Previous</span>
+      </a>
+    </li>
+    {% else %}
+    <li>
+      <span class="page-btn is-disabled" aria-disabled="true">
+        <span class="page-arrow">&laquo;</span><span>First</span>
+      </span>
+    </li>
+    <li>
+      <span class="page-btn is-disabled" aria-disabled="true">
+        <span class="page-arrow">&lsaquo;</span><span>Previous</span>
+      </span>
+    </li>
+    {% endif %}
+
+    <li>
+      <span class="page-indicator">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    </li>
+
+    {% if page_obj.has_next %}
+    <li>
+      <a class="page-btn" href="{% page_url page_obj.next_page_number %}" title="Next page">
+        <span>Next</span><span class="page-arrow">&rsaquo;</span>
+      </a>
+    </li>
+    <li>
+      <a class="page-btn" href="{% page_url page_obj.paginator.num_pages %}" title="Last page">
+        <span>Last</span><span class="page-arrow">&raquo;</span>
+      </a>
+    </li>
+    {% else %}
+    <li>
+      <span class="page-btn is-disabled" aria-disabled="true">
+        <span>Next</span><span class="page-arrow">&rsaquo;</span>
+      </span>
+    </li>
+    <li>
+      <span class="page-btn is-disabled" aria-disabled="true">
+        <span>Last</span><span class="page-arrow">&raquo;</span>
+      </span>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
